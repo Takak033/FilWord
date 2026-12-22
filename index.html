@@ -943,6 +943,16 @@
   .ng-sum { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; min-width: 220px; }
   .ng-chip { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--border); color: #cbd5e1; }
   .ng-chip b { color: var(--gold); }
+  .ev-toggle { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel-2); cursor: pointer; }
+  .ev-toggle input { margin-top: 4px; width: 18px; height: 18px; }
+  .ev-toggle small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; font-weight: 500; }
+  .ev-toggle.on { border-color: #22c55e; background: rgba(34,197,94,.1); }
+  .ng-nav { display: flex; gap: 8px; align-items: center; }
+  .ng-nav button { padding: 10px 16px; border-radius: 12px; font-weight: 800; }
+  .ng-next { background: #2563eb; color: #fff; border: none; }
+  .ng-steps { display: flex; gap: 6px; align-items: center; padding: 6px 18px 0; font-size: 12px; color: var(--muted); }
+  .ng-steps i { flex: 1; height: 4px; border-radius: 4px; background: var(--border); } .ng-steps i.on { background: #22c55e; } .ng-steps i.cur { background: #facc15; }
+  .ng-tab.done span::after { content: " ✓"; color: #22c55e; }
   .ng-play { font-size: 17px; font-weight: 900; padding: 11px 32px; border-radius: 12px; background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; border: none; box-shadow: 0 0 18px rgba(34,197,94,.5); }
   .ng-play:hover { color: #fff; filter: brightness(1.15); }
   .ng-record { padding: 9px 12px; margin-bottom: 10px; border-radius: 10px; background: rgba(250,204,21,.12); border: 1px solid rgba(250,204,21,.5); color: #fde68a; font-size: 14px; }
@@ -951,6 +961,17 @@
   #boardWrap.mirror { transform: scaleX(-1); transition: transform .6s; }
   
 
+  /* режим «Широкое поле»: убираем боковые панели, поле получает весь экран */
+  body.fwide .player-panel, body.fwide .sidebar, body.fwide .info-wrap { display: none !important; }
+  body.fwide main, body.fwide main.battle-mode { grid-template-columns: minmax(0, 1fr) !important; }
+  body.fwide .fx-strip:not(:has(.evchip)) { display: none; }
+  /* полный экран: только поле и найденные слова */
+  body.fs > header, body.fs .info-wrap, body.fs .player-panel, body.fs .round-hud, body.fs .ab-bar, body.fs .impact,
+  body.fs .sidebar .sb-sec:not(.grow), body.fs .keyword-box, body.fs .fx-strip:not(:has(.evchip)) { display: none !important; }
+  body.fs main, body.fs.fwide main, body.fs main.battle-mode { grid-template-columns: minmax(0, 1fr) clamp(150px, 15vw, 230px) !important; padding: 6px; gap: 6px; }
+  body.fs .sidebar, body.fs.fwide .sidebar { display: flex !important; padding: 6px; }
+  body.fs .board-col .board-wrap { border-width: 0; }
+  @media (max-height: 760px) { .round-hud { height: 64px; padding: 4px 10px; } .word-banner { top: 84px; } }
   /* невысокие экраны: убираем лишнюю «шапку», чтобы поле было крупнее */
   @media (min-width: 900px) and (max-height: 880px) {
     .info-wrap { display: none !important; }
@@ -990,7 +1011,7 @@
     <a class="coop-btn" id="onlineLink" href="online.html" style="text-decoration:none;display:inline-flex;align-items:center;padding:0 12px;border-radius:10px;border:1px solid #38bdf8;color:#7dd3fc;font-weight:700;font-size:13px" title="Битва 1×1 с рейтингом и кооп-уровни">🌐 Онлайн</a>
     <button class="coop-btn connection-main-btn" id="coopModalBtn">🔌 Подключения</button>
     <button id="soundBtn" class="active-toggle" title="Звуки нажатий и слов">Звук: ВКЛ</button>
-    <button id="zoomOut" title="Поле мельче (клавиша -)">🔍−</button><button id="zoomIn" title="Поле крупнее (клавиша +)">🔍+</button><button id="fitBtn" title="Подогнать под экран без полос">Авто-экран</button>
+    <button id="wideBtn" title="Широкое поле: убрать боковые панели (клавиша V)">🖥 Широкое поле</button><button id="zoomOut" title="Поле мельче (клавиша -)">🔍−</button><button id="zoomIn" title="Поле крупнее (клавиша +)">🔍+</button><button id="fitBtn" title="Подогнать под экран без полос">Авто-экран</button>
     <button id="fullscreenBtn" title="Полноэкранный режим">⛶ Экран</button>
   </div>
 </header>
@@ -1209,10 +1230,12 @@
     <button class="ng-mode net-only" data-mode="team"><b>🤝 Кооп-уровни</b><small>Онлайн вдвоём. Общее поле, общая цель, общий счёт команды.</small></button>
     <a class="ng-mode ng-link" href="online.html"><b>🌐 Онлайн-режимы →</b><small>Битва 1×1 с рейтингом и кооп-уровни — на отдельной странице. Там создаёте комнату и зовёте друга по ссылке.</small></a>
   </div>
+  <div class="ng-steps" id="ngSteps"></div>
   <div class="ng-tabs" id="ngTabs"></div>
   <div class="ng-body">
     <section class="ng-pane" data-pane="cat"><p class="ng-note" id="menuHint"></p><div class="menu-cats" id="catTiles"></div></section>
-    <section class="ng-pane" data-pane="diff"><p class="ng-note">Влияет на время раунда, цель по очкам, награду и частоту событий.</p><div class="diff-grid" id="diffCards"></div></section>
+    <section class="ng-pane" data-pane="diff"><p class="ng-note">Влияет на время раунда, цель по очкам, награду и частоту событий.</p><div class="diff-grid" id="diffCards"></div>
+      <label class="ev-toggle" id="evToggle"><input type="checkbox" id="evOffChk"> <span><b>🚫 Отключить случайные события</b><small>Без штормов, тумана, заморозки и т.п. Подходит, чтобы спокойно разгадывать поле. Награда за риск от событий тоже не начисляется.</small></span></label></section>
     <section class="ng-pane" data-pane="grid">
       <div id="runSizeBox" style="display:none">
         <p class="ng-note">Размер поля забега и кооп-уровней. Можно начать с крупного поля и/или отключить рост — тогда усложняются только слова и события.</p>
@@ -1240,7 +1263,7 @@
     <section class="ng-pane" data-pane="extra"><p class="ng-note" id="extraHint"></p><div class="extra-grid" id="extraCards"></div></section>
     <section class="ng-pane" data-pane="recent"><div id="recordBox"></div><div id="recentRuns"></div></section>
   </div>
-  <div class="ng-foot"><div class="ng-sum" id="menuSetup"></div><button class="ng-play" id="menuPlayBtn">▶ Играть</button></div>
+  <div class="ng-foot"><div class="ng-sum" id="menuSetup"></div><div class="ng-nav"><button id="ngBack" class="ng-back">← Назад</button><button id="ngNext" class="ng-next">Далее →</button><button class="ng-play" id="menuPlayBtn">▶ Играть</button></div></div>
 </div></div>
 <div class="modal-backdrop" id="choiceModal" style="z-index:200"><div class="modal" style="max-width:720px;text-align:center;border-color:#a855f7">
 <h2 id="choiceTitle">🎴 Выберите улучшение</h2><p>Ваши очки: <b id="choicePts"></b> 💎</p><div class="tile-row" id="choiceCards"></div>
@@ -2203,7 +2226,11 @@ function generateRandomPuzzle(rows, cols, difficulty, theme, opts) {
   for (const item of dictPool) {
     if (item.word.length >= 4 && item.word.length <= 16) (byLen[item.word.length] ||= []).push(item);
   }
-  for (const l in byLen) byLen[l].sort(() => Math.random() - 0.5);
+  for (const l in byLen) {
+    const a = byLen[l];
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    if (window.__seenOrder) byLen[l] = window.__seenOrder(a); // давно не выпадавшие слова — первыми
+  }
 
   const keyCells = [];
   let att = 0;
@@ -2265,14 +2292,14 @@ function generateRandomPuzzle(rows, cols, difficulty, theme, opts) {
     const maxLen = opts.maxLen || (difficulty === 1 ? 10 : difficulty === 2 ? 13 : 16);
     const lens = []; for (let l = maxLen; l >= minLen; l--) lens.push(l);
     if (byLen[4] && Math.random() < 0.45) lens.push(4); // короткие мем-слова (ШРЕК и т.п.)
-    lens.sort(() => Math.random() - 0.5);
+    { const key = {}; lens.forEach(l => key[l] = Math.pow(Math.random(), 1 / Math.sqrt(Math.max(1, (byLen[l] || []).length)))); lens.sort((x, y) => key[y] - key[x]); } // длины со словарём побольше выпадают чаще — меньше повторов
     let placed = false;
     for (const len of lens) {
       const pool = (byLen[len] || []).filter(x => !usedWords.has(x.word));
       if (!pool.length) continue;
       const path = buildSnakePath(best[0], best[1], len);
       if (path) {
-        const chosen = pool[Math.floor(Math.random() * pool.length)];
+        const chosen = pool[Math.floor(Math.random() * Math.min(pool.length, Math.max(2, Math.ceil(pool.length * 0.3))))]; // из «давно не выпадавших»
         usedWords.add(chosen.word);
         placedWords.push(chosen.word); paths[chosen.word] = path.map(q => [q[0], q[1]]);
         wordCategories[chosen.word] = chosen.cat;
@@ -2296,6 +2323,7 @@ function generateRandomPuzzle(rows, cols, difficulty, theme, opts) {
   if (opts.noKey) { // без ключевого слова пустые клетки становятся стенками — их нельзя выбрать
     keyCells.forEach(([r, c]) => { grid[r][c] = "#"; });
     placedWords.sort((a, b) => a.localeCompare(b, "ru"));
+    if (window.__seenMark) window.__seenMark(placedWords);
     return { rows, cols, grid: grid.map(r => r.join("")), words: placedWords, wordCategories, activeCategories: activeCats, mainWord: null, leftover: keyCells.length, paths };
   }
   // Главное слово: собирается из ВСЕХ оставшихся (не вошедших в слова) клеток
@@ -2312,6 +2340,7 @@ function generateRandomPuzzle(rows, cols, difficulty, theme, opts) {
   letters.sort(() => Math.random() - 0.5);
   keyCells.forEach(([r, c], i) => { grid[r][c] = letters[i]; });
   placedWords.sort((a, b) => a.localeCompare(b, "ru"));
+  if (window.__seenMark) window.__seenMark(placedWords);
   return { rows, cols, grid: grid.map(r => r.join("")), words: placedWords, wordCategories, activeCategories: activeCats, mainWord, leftover: L, paths };
 }
 
@@ -2381,9 +2410,10 @@ function fitBoardToScreen() {
   const availH = Math.max(180, rect.height - 18);
   const sizeW = Math.floor(availW / state.cols) - 1;
   const sizeH = Math.floor(availH / state.rows) - 1;
-  const base = Math.max(12, Math.min(120, Math.min(sizeW, sizeH)));
+  const base = Math.max(8, Math.min(120, Math.min(sizeW, sizeH)));
+  if (base < 17 && !window.__wideUser && !document.body.classList.contains("fwide") && !window.__wideBusy) { window.__wideBusy = true; document.body.classList.add("fwide"); try { showToast("Поле большое — включён режим «Широкое поле» (кнопка 🖥 или клавиша V вернёт панели)"); } catch (e) {} setTimeout(() => { window.__wideBusy = false; fitBoardToScreen(); renderAll(); }, 60); }
   const adj = window.__bzoom || 1;
-  state.cellSize = adj === 1 ? base : Math.max(12, Math.min(140, Math.round(base * adj)));
+  state.cellSize = adj === 1 ? base : Math.max(8, Math.min(140, Math.round(base * adj)));
   state.autoFit = true;
   boardWrapEl.classList.toggle("scrollable", (state.cellSize + 1) * state.cols > availW + 4 || (state.cellSize + 1) * state.rows > availH + 4);
   document.documentElement.style.setProperty("--cell-size", state.cellSize + "px");
@@ -2652,8 +2682,53 @@ function cellFromPoint(x, y) {
   if (!el || !el.classList.contains("cell")) return null;
   return [Number(el.dataset.r), Number(el.dataset.c)];
 }
-gridEl.addEventListener("pointerdown", (e) => { const p = cellFromPoint(e.clientX, e.clientY); if (!p) return; state.selecting = true; state.currentPath = []; stepToCell(p[0], p[1]); });
-window.addEventListener("pointermove", (e) => { if (!state.selecting) return; const p = cellFromPoint(e.clientX, e.clientY); if (p) stepToCell(p[0], p[1]); });
+// ---- плавное выделение: интерполяция движения, «зона уверенности» в клетке, мост через пропущенные клетки ----
+var _lastPt = null;
+function cellAtSmooth(x, y) { // клетка под курсором, только если курсор в её центральной зоне (убирает дрожание на границах и диагоналях)
+  const el = document.elementFromPoint(x, y); if (!el || !el.classList.contains("cell")) return null;
+  const b = el.getBoundingClientRect();
+  if (Math.abs(x - (b.left + b.width / 2)) > b.width * 0.43 || Math.abs(y - (b.top + b.height / 2)) > b.height * 0.43) return null;
+  return [Number(el.dataset.r), Number(el.dataset.c)];
+}
+function advanceTo(r, c) {
+  const L = state.currentPath; if (!L.length) { stepToCell(r, c); return; }
+  const last = L[L.length - 1]; if (last[0] === r && last[1] === c) return;
+  if (Math.abs(last[0] - r) + Math.abs(last[1] - c) === 1) { stepToCell(r, c); return; }
+  const idx = L.findIndex(q => q[0] === r && q[1] === c);
+  if (idx >= 0) { // курсор вернулся на несколько клеток назад — откатываем путь
+    while (state.currentPath.length > idx + 1) state.currentPath.pop();
+    state.cursor = [r, c]; playTileSound(state.currentPath.length);
+    broadcast({ type: "PEER_SELECT", path: state.currentPath }); renderAll(); return;
+  }
+  const bad = (a, b) => a < 0 || b < 0 || a >= state.rows || b >= state.cols || state.grid[a][b] === "#" || (state.frozen && state.frozen.has(a + "," + b)) || L.some(q => q[0] === a && q[1] === b);
+  if (bad(r, c)) return;
+  const key = (a, b) => a * 1000 + b, prev = new Map([[key(last[0], last[1]), null]]), q = [[last[0], last[1], 0]];
+  while (q.length) {
+    const [a, b, d] = q.shift(); if (a === r && b === c) break; if (d >= 3) continue;
+    for (const [da, db] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const na = a + da, nb = b + db, k = key(na, nb); if (prev.has(k) || bad(na, nb)) continue;
+      prev.set(k, [a, b]); q.push([na, nb, d + 1]);
+    }
+  }
+  if (!prev.has(key(r, c))) return;
+  const route = []; let cur = [r, c];
+  while (cur && !(cur[0] === last[0] && cur[1] === last[1])) { route.push(cur); cur = prev.get(key(cur[0], cur[1])); }
+  route.reverse().forEach(([a, b]) => stepToCell(a, b));
+}
+gridEl.addEventListener("pointerdown", (e) => { const p = cellFromPoint(e.clientX, e.clientY); if (!p) return; state.selecting = true; state.currentPath = []; _lastPt = { x: e.clientX, y: e.clientY }; stepToCell(p[0], p[1]); });
+window.addEventListener("pointermove", (e) => {
+  if (!state.selecting) return;
+  const evs = (e.getCoalescedEvents && e.getCoalescedEvents().length) ? e.getCoalescedEvents() : [e];
+  const ra = renderAll; let dirty = false; renderAll = () => { dirty = true; };
+  try {
+    for (const ev of evs) {
+      const from = _lastPt || { x: ev.clientX, y: ev.clientY };
+      const dist = Math.hypot(ev.clientX - from.x, ev.clientY - from.y), stepPx = Math.max(3, (state.cellSize || 24) * 0.3), n = Math.max(1, Math.ceil(dist / stepPx));
+      for (let i = 1; i <= n; i++) { const x = from.x + (ev.clientX - from.x) * i / n, y = from.y + (ev.clientY - from.y) * i / n; const p = cellAtSmooth(x, y); if (p) advanceTo(p[0], p[1]); }
+      _lastPt = { x: ev.clientX, y: ev.clientY };
+    }
+  } finally { renderAll = ra; if (dirty) ra(); }
+});
 window.addEventListener("pointerup", () => { if (state.selecting) commitSelection(); });
 
 window.addEventListener("keydown", (e) => {
@@ -2722,6 +2797,7 @@ function pickCats(base, n) {
 function resolveTheme(v) { return v === "multi" ? pickCats(null, 2 + (Math.random() < 0.4 ? 1 : 0)) : v; }
 function runCats(n) { // какие категории попадут на поле этого уровня
   const cat = run.cat, r = Math.random();
+  if (cat === "mix") return "mix";
   if (n >= 5 && n % 5 === 0) return "mix";
   if (cat === "multi") return pickCats(null, 2 + (r < 0.4 ? 1 : 0) + (n >= 8 && r < 0.2 ? 1 : 0));
   if (cat === "random") return n < 3 ? pickCats(null, 1) : pickCats(null, r < 0.35 ? 1 : r < 0.8 ? 2 : 3);
@@ -2798,6 +2874,9 @@ document.getElementById("soundBtn").addEventListener("click", (e) => {
 });
 window.__bzoom = 1; try { const z = Number(localStorage.getItem("filword-bzoom")); if (z >= 0.5 && z <= 3) window.__bzoom = z; } catch (e) {}
 function setBZoom(z) { window.__bzoom = Math.max(0.5, Math.min(3, Math.round(z * 100) / 100)); try { localStorage.setItem("filword-bzoom", String(window.__bzoom)); } catch (e) {} fitBoardToScreen(); renderAll(); try { showToast("Размер поля: " + Math.round(window.__bzoom * 100) + "%" + (window.__bzoom === 1 ? " (авто)" : "")); } catch (e) {} }
+function setWide(on) { window.__wideUser = on ? "1" : "0"; try { localStorage.setItem("filword-wide", window.__wideUser); } catch (e) {} document.body.classList.toggle("fwide", on); fitBoardToScreen(); renderAll(); setTimeout(() => { fitBoardToScreen(); renderAll(); }, 120); }
+try { window.__wideUser = localStorage.getItem("filword-wide") || ""; if (window.__wideUser === "1") document.body.classList.add("fwide"); } catch (e) {}
+document.getElementById("wideBtn").addEventListener("click", () => setWide(!document.body.classList.contains("fwide")));
 document.getElementById("zoomIn").addEventListener("click", () => setBZoom((window.__bzoom || 1) * 1.15));
 document.getElementById("zoomOut").addEventListener("click", () => setBZoom((window.__bzoom || 1) / 1.15));
 document.getElementById("fitBtn").addEventListener("click", () => setBZoom(1));
@@ -2805,6 +2884,7 @@ window.addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.altKey || e.metaKey) return; const t = document.activeElement && document.activeElement.tagName; if (t === "INPUT" || t === "TEXTAREA" || t === "SELECT") return;
   if (document.querySelector(".modal-backdrop.open")) return;
   try { if (abAll().some(c => abKeyOf(c.id) === e.code)) return; } catch (x) {}
+  if (e.code === "KeyV") { e.preventDefault(); setWide(!document.body.classList.contains("fwide")); return; }
   if (e.key === "+" || e.key === "=" || e.code === "NumpadAdd") { e.preventDefault(); setBZoom((window.__bzoom || 1) * 1.15); }
   else if (e.key === "-" || e.code === "NumpadSubtract") { if (typeof abBind !== "undefined" && abBind) return; e.preventDefault(); setBZoom((window.__bzoom || 1) / 1.15); }
 });
@@ -2812,7 +2892,14 @@ document.getElementById("fullscreenBtn").addEventListener("click", () => {
   if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
   else document.exitFullscreen?.().catch(() => {});
 });
-document.addEventListener("fullscreenchange", () => setTimeout(() => { fitBoardToScreen(); renderAll(); }, 100));
+function syncFs() { // F11 тоже считается полным экраном
+  const on = !!document.fullscreenElement || (window.innerHeight >= screen.height - 2 && window.innerWidth >= screen.width - 2);
+  if (document.body.classList.contains("fs") === on) return;
+  document.body.classList.toggle("fs", on);
+  [60, 250, 600].forEach(t => setTimeout(() => { fitBoardToScreen(); renderAll(); }, t));
+}
+document.addEventListener("fullscreenchange", () => { syncFs(); setTimeout(() => { fitBoardToScreen(); renderAll(); }, 100); });
+window.addEventListener("resize", syncFs);
 window.addEventListener("resize", () => { if (state.autoFit) { fitBoardToScreen(); renderAll(); } });
 // поле само подгоняется под область, когда её размер меняется (панель событий, HUD, синхронизация у гостя)
 (function () {
@@ -3124,7 +3211,7 @@ var NG_TABS = [
   { id: "extra", ico: "🎒", name: "Бонусы забега", modes: ["run", "team"] },
   { id: "recent", ico: "🕘", name: "Недавние забеги", modes: ["free", "run", "team"] }
 ];
-function catLabel(id) { return id === "random" ? "🎲 Случайная" : id === "multi" ? "🔀 Несколько категорий" : `${(CATS.find(c => c.id === id) || {}).ico || ""} ${CAT_LABELS[id] || id}`; }
+function catLabel(id) { return id === "mix" ? "🌈 Все категории" : id === "random" ? "🎲 Случайная" : id === "multi" ? "🔀 Несколько категорий" : `${(CATS.find(c => c.id === id) || {}).ico || ""} ${CAT_LABELS[id] || id}`; }
 function runSizeAt(n) { return Math.min(36, Math.round((SETUP.rsize || 8) + (SETUP.rgrow === false ? 0 : 1.45 * ((n || 1) - 1)))); }
 function gridLabel() {
   if (menuMode === "run" || menuMode === "team") { const b = runSizeAt(1); return `${b}×${b}` + (SETUP.rgrow === false ? " фикс." : " растёт"); }
@@ -3144,13 +3231,19 @@ function renderNgTabs() {
   const box = _$("ngTabs"); if (!box) return;
   const vis = NG_TABS.filter(t => t.modes.includes(menuMode));
   if (!vis.some(t => t.id === menuTab)) menuTab = "cat";
-  box.innerHTML = vis.map(t => `<button class="ng-tab ${t.id === menuTab ? "active" : ""}" data-tab="${t.id}"><span>${t.ico} ${t.name}</span><small>${tabSub(t.id)}</small></button>`).join("");
+  const wz = vis.filter(t => t.id !== "recent"), ci = wz.findIndex(t => t.id === menuTab); // «Недавние» — справочная вкладка, не шаг запуска
+  box.innerHTML = vis.map((t, i) => `<button class="ng-tab ${t.id === menuTab ? "active" : ""} ${ci >= 0 && i < ci ? "done" : ""}" data-tab="${t.id}"><span>${t.id === "recent" ? "" : (i + 1) + ". "}${t.ico} ${t.name}</span><small>${tabSub(t.id)}</small></button>`).join("");
+  const sb = _$("ngSteps"); if (sb) sb.innerHTML = ci < 0 ? "" : `<span>Шаг ${ci + 1} из ${wz.length}</span>` + wz.map((t, i) => `<i class="${i < ci ? "on" : i === ci ? "cur" : ""}"></i>`).join("");
+  const nb = _$("ngNext"), bb = _$("ngBack"); if (nb) { nb.style.display = ci >= 0 && ci < wz.length - 1 ? "" : "none"; bb.style.visibility = ci > 0 ? "visible" : "hidden";
+    nb.onclick = () => { menuTab = wz[Math.min(wz.length - 1, ci + 1)].id; renderMenu(); };
+    bb.onclick = () => { menuTab = wz[Math.max(0, ci - 1)].id; renderMenu(); }; }
   box.querySelectorAll(".ng-tab").forEach(b => b.onclick = () => { menuTab = b.dataset.tab; renderMenu(); });
   document.querySelectorAll(".ng-pane").forEach(pn => pn.classList.toggle("on", pn.dataset.pane === menuTab));
 }
 function renderCatTiles() {
   const box = _$("catTiles"); if (!box) return;
   box.innerHTML = CATS.map(t => `<button class="cat-tile ${menuCat === t.id ? "active" : ""}" data-id="${t.id}"><span class="ico">${t.ico}</span><span>${CAT_LABELS[t.id]}</span></button>`).join("") +
+    `<button class="cat-tile ${menuCat === "mix" ? "active" : ""}" data-id="mix"><span class="ico">🌈</span><span>Все категории сразу</span></button>` +
     `<button class="cat-tile ${menuCat === "multi" ? "active" : ""}" data-id="multi"><span class="ico">🔀</span><span>Несколько категорий</span></button>` +
     `<button class="cat-tile ${menuCat === "random" ? "active" : ""}" data-id="random"><span class="ico">🎲</span><span>${menuMode === "run" || menuMode === "team" ? "Каждый уровень разная" : "Случайная"}</span></button>`;
   box.querySelectorAll(".cat-tile").forEach(b => {
@@ -3402,6 +3495,7 @@ _$("choiceSkip").onclick = () => { addPts(25, "пропуск выбора"); cl
 
 // ---------- усложнения (рост по уровням в забеге) ----------
 function maybeComplicate() {
+  if (SETUP.noEvents) return; // события отключены в настройках запуска
   if (GM === "battle") return; // рейтинговая битва — без случайных событий
   if (mainState.on || (state.selecting === false && !state.keyHold)) return;
   const str = state.currentPath.map(([r, c]) => state.grid[r][c]).join("");
@@ -3424,6 +3518,7 @@ var KIND_UNLOCK = new Array(14).fill(1);
 function pickKind(lv) { return Math.floor(Math.random() * DEBUFF_INFO.length); }
 // «шторм»: с 4-го уровня события приходят сами, не только когда слово почти собрано
 function maybeStorm() {
+  if (SETUP.noEvents) return;
   const lv = run.level || 1;
   if (mainState.on || state.roundOver) return;
   const period = Math.max(10, 36 - 2 * lv), slot = Math.floor(state.seconds / period);
@@ -3822,7 +3917,7 @@ var DIFFS = [
   { id: "hard", ico: "🔥", name: "Хардкор", color: "#f97316", desc: "Мало времени и слотов, много подлянок.", gen: 3, shift: 1, time: 0.8, target: 1.2, compl: 1.5, reward: 1.6 },
   { id: "extreme", ico: "💀", name: "Экстрим", color: "#ef4444", desc: "Только для опытных: всё на пределе.", gen: 3, shift: 1, time: 0.6, target: 1.45, compl: 2.2, reward: 2.2 }
 ];
-var SETUP = { diff: "high", extras: [], cat: "", rsize: 8, rgrow: true };
+var SETUP = { diff: "high", extras: [], cat: "", rsize: 8, rgrow: true, noEvents: false };
 try {
   const sv = JSON.parse(localStorage.getItem("filword-setup") || "null");
   if (sv && DIFFS.some(d => d.id === sv.diff)) SETUP.diff = sv.diff;
@@ -3830,6 +3925,7 @@ try {
   if (sv && typeof sv.cat === "string") SETUP.cat = sv.cat;
   if (sv && sv.rsize >= 8 && sv.rsize <= 36) SETUP.rsize = sv.rsize | 0;
   if (sv && typeof sv.rgrow === "boolean") SETUP.rgrow = sv.rgrow;
+  if (sv && typeof sv.noEvents === "boolean") SETUP.noEvents = sv.noEvents;
 } catch (e) {}
 function saveSetup() { try { localStorage.setItem("filword-setup", JSON.stringify(SETUP)); } catch (e) {} }
 function diffCfg() { return DIFFS.find(d => d.id === SETUP.diff) || DIFFS[2]; }
@@ -3967,8 +4063,15 @@ function saveRecentRun(failed) {
 }
 function bestRunLevel() { return loadRuns().reduce((m, r) => Math.max(m, r.level || 0), 0); }
 function hostOnly() { if (coop.mode && !coop.isHost) { showToast("В битве настройки меняет создатель комнаты"); return true; } return false; }
+function renderEvToggle() {
+  const c = _$("evOffChk"), l = _$("evToggle"); if (!c) return;
+  const net = menuMode === "battle"; c.checked = !!SETUP.noEvents || net; c.disabled = net; l.classList.toggle("on", c.checked);
+  l.querySelector("small").textContent = net ? "В рейтинговой битве 1×1 событий нет всегда." : "Без штормов, тумана, заморозки и т.п. Подходит, чтобы спокойно разгадывать поле.";
+  if (!c._b) { c._b = 1; c.onchange = () => { if (hostOnly && hostOnly()) { c.checked = !c.checked; return; } SETUP.noEvents = c.checked; saveSetup(); renderMenu(); try { renderBoosters(); } catch (e) {} }; }
+}
 function renderDiffCards() {
   const box = _$("diffCards"); if (!box) return;
+  renderEvToggle();
   box.innerHTML = DIFFS.map(d => `<button class="diff-card ${d.id === SETUP.diff ? "active" : ""}" data-d="${d.id}" style="--dc:${d.color}">` +
     `<span class="dn">${d.ico} ${d.name}</span><span class="dd">${d.desc}</span>` +
     `<span class="ds"><span>Время</span><b>×${d.time}</b></span><span class="ds"><span>Цель по очкам</span><b>×${d.target}</b></span>` +
@@ -4016,6 +4119,7 @@ function renderMenuSetup() {
   const box = _$("menuSetup"); if (!box) return;
   const D = diffCfg();
   const chips = [`Режим: <b>${GM_LABEL[menuMode]}</b>`, `Категория: <b>${catLabel(menuCat)}</b>`, `Сложность: <b>${D.ico} ${D.name}</b>`];
+  if (menuMode !== "battle") chips.push(`События: <b>${SETUP.noEvents ? "🚫 выкл" : "вкл"}</b>`);
   if (menuMode === "run" || menuMode === "team") chips.push(`Бонусы: <b>${activeExtraIds().map(id => EXTRAS.find(e => e.id === id).ico).join(" ") || "нет"}</b>`);
   else chips.push(`Сетка: <b>${gridLabel()}</b>`);
   box.innerHTML = chips.map(c => `<span class="ng-chip">${c}</span>`).join("");
@@ -4075,7 +4179,7 @@ if (roomFromUrl) {
 // ---------- настройки поверх игры ----------
 (function () {
   const mv = (id, box) => { const e = _$(id); if (e) _$(box).appendChild(e); };
-  mv("coopModalBtn", "sdOnline"); mv("onlineLink", "sdOnline"); mv("soundBtn", "sdView"); mv("zoomOut", "sdView"); mv("zoomIn", "sdView"); mv("fitBtn", "sdView"); mv("fullscreenBtn", "sdView");
+  mv("coopModalBtn", "sdOnline"); mv("onlineLink", "sdOnline"); mv("soundBtn", "sdView"); mv("wideBtn", "sdView"); mv("zoomOut", "sdView"); mv("zoomIn", "sdView"); mv("fitBtn", "sdView"); mv("fullscreenBtn", "sdView");
   const d = _$("setDrawer");
   _$("settingsBtn").onclick = () => { d.classList.toggle("open"); if (d.classList.contains("open") && window.__fun) window.__fun.refresh(); };
   _$("sdClose").onclick = () => d.classList.remove("open");
@@ -4106,11 +4210,108 @@ setTimeout(pullRating, 800);
   showToast(netWant ? (netWant.mode === "team" ? "🤝 Кооп-уровни: " : "⚔️ Битва 1×1: ") + "отправьте ссылку другу — игра начнётся, как только он зайдёт" : pub ? "Комната готова — скопируйте ссылку и отправьте другу" : "Комната создана, но публичной ссылки нет — друг зайдёт только из вашей Wi-Fi сети");
 })();
 </script>
-<script src="fun.js"></script>
+<script>
+/* words.js — новые категории, больше слов в старых, «память» слов (чтобы в забегах слова не повторялись подряд) */
+(function () {
+  "use strict";
+  var W = function (s) { var seen = {}; return s.split(/\s+/).filter(function (w) { if (w.length < 5 || w.length > 13 || seen[w]) return false; seen[w] = 1; return true; }); };
+  var NEW = {
+    animals: { label: "Животные", ico: "🐾", th: ["#16a34a", "#f59e0b"], w: "ЖИРАФ ЗЕБРА ЛЕОПАРД ГЕПАРД КРОКОДИЛ БЕГЕМОТ НОСОРОГ ГОРИЛЛА ШИМПАНЗЕ ОРАНГУТАН ПАНТЕРА ПИНГВИН ТЮЛЕНЬ ДЕЛЬФИН АКУЛА ОСЬМИНОГ КАЛЬМАР МЕДУЗА ЛОБСТЕР СЕЛЬДЬ СКУМБРИЯ ОКУНЬ КАРАСЬ ФЛАМИНГО ПОПУГАЙ ФИЛИН СОКОЛ ЯСТРЕБ ВОРОБЕЙ СИНИЦА СНЕГИРЬ ЛАСТОЧКА СОЛОВЕЙ ЖАВОРОНОК КУКУШКА ДЯТЕЛ ЛЕБЕДЬ ПЕЛИКАН СТРАУС КЕНГУРУ КОАЛА ВОМБАТ ОРНИТОРИНХ БАРСУК ХОРЕК БЕЛКА ЛИСИЦА МЕДВЕДЬ ОЛЕНЬ КАБАН ЗУБР БИЗОН БУЙВОЛ ВЕРБЛЮД АЛЬПАКА МУСТАНГ ЖЕРЕБЕНОК КОРОВА БАРАН КОЗЕЛ ИНДЮК ХОМЯК ШИНШИЛЛА ЧЕРЕПАХА ЯЩЕРИЦА ХАМЕЛЕОН ИГУАНА ГАДЮКА КОБРА ЛЯГУШКА ТРИТОН САЛАМАНДРА СТРЕКОЗА БАБОЧКА МУРАВЕЙ ШМЕЛЬ КУЗНЕЧИК ЖУЖЕЛИЦА БОЖЬЯКОРОВКА СКОРПИОН ТАРАНТУЛ ЛЕОПАРД ЕНОТОВИДНАЯ ВЫДРА БОБЕР КРОТ ЕЖИХА ТИГРИЦА ЛЬВИЦА ВОЛЧОНОК ЩЕНОК КОТЕНОК ПОРОСЕНОК" },
+    history: { label: "История", ico: "🏰", th: ["#92400e", "#b45309"], w: "ИМПЕРИЯ ДИНАСТИЯ РЫЦАРЬ КРЕПОСТЬ ЗАМОК ЛЕТОПИСЬ ПИРАМИДА ФАРАОН ГЛАДИАТОР ЛЕГИОНЕР ЦЕЗАРЬ СЕНАТ КОЛИЗЕЙ АКРОПОЛЬ ОЛИМПИАДА КРЕСТОНОСЕЦ СРЕДНЕВЕКОВЬЕ РЕНЕССАНС РЕФОРМАЦИЯ РЕВОЛЮЦИЯ ЭКСПЕДИЦИЯ КОЛУМБ МАГЕЛЛАН ВИКИНГ КОРОЛЕВА КОРОНАЦИЯ СКИПЕТР ГЕРАЛЬДИКА ЗНАМЯ ТУРНИР КАТАПУЛЬТА ОСАДА ШТУРМ БИТВА БОЯРИН ДРУЖИНА ОПРИЧНИНА ЦАРИЦА САМОДЕРЖАВИЕ ДЕКАБРИСТ КРЕПОСТНОЙ РЕФОРМА КОНСТИТУЦИЯ ПАРЛАМЕНТ ДИПЛОМАТ ДОГОВОР ПЕРЕМИРИЕ КАПИТУЛЯЦИЯ ЦИТАДЕЛЬ БАСТИОН ЛАЗУТЧИК АРХЕОЛОГ РАСКОПКИ АРТЕФАКТ МАНУСКРИПТ ПЕРГАМЕНТ ХРОНИКА ЛЕГЕНДА ПЕРИОД ЦИВИЛИЗАЦИЯ КОЛОНИЯ КОНКИСТАДОР АЦТЕКИ СПАРТАНЕЦ ГРЕЦИЯ АФИНЫ ПОБЕДА ПОХОД ПОЛКОВОДЕЦ СТРАТЕГ МАУЗОЛЕЙ ИЕРОГЛИФ ПАПИРУС" },
+    jobs: { label: "Профессии", ico: "👷", th: ["#2563eb", "#0ea5e9"], w: "ХИРУРГ ПИЛОТ ШТУРМАН КАПИТАН МАТРОС ПОВАР КОНДИТЕР ПЕКАРЬ СТОЛЯР ПЛОТНИК СЛЕСАРЬ ЭЛЕКТРИК СВАРЩИК МАЛЯР КАМЕНЩИК ИНЖЕНЕР КОНСТРУКТОР ПРОГРАММИСТ ДИЗАЙНЕР АРХИТЕКТОР ХУДОЖНИК СКУЛЬПТОР ФОТОГРАФ ЖУРНАЛИСТ РЕДАКТОР ПИСАТЕЛЬ ПЕРЕВОДЧИК УЧИТЕЛЬ ПРОФЕССОР ЛЕКТОР БИБЛИОТЕКАРЬ ЮРИСТ АДВОКАТ СЛЕДОВАТЕЛЬ ПОЛИЦЕЙСКИЙ ПОЖАРНЫЙ СПАСАТЕЛЬ ВОДИТЕЛЬ МЕХАНИК ТОКАРЬ ШАХТЕР ГЕОЛОГ БИОЛОГ ХИМИК ФИЗИК АСТРОНОМ ПСИХОЛОГ ФАРМАЦЕВТ СТОМАТОЛОГ ОКУЛИСТ ТЕРАПЕВТ МЕДСЕСТРА ВЕТЕРИНАР ФЕРМЕР АГРОНОМ САДОВНИК ЛЕСНИК ОХОТНИК РЫБАК БУХГАЛТЕР ЭКОНОМИСТ БАНКИР КАССИР ПРОДАВЕЦ МЕНЕДЖЕР СЕКРЕТАРЬ ОФИЦИАНТ БАРМЕН ПАРИКМАХЕР СТИЛИСТ ПОРТНОЙ ЮВЕЛИР ЧАСОВЩИК ТРЕНЕР АКТЕР РЕЖИССЕР МУЗЫКАНТ ДИРИЖЕР КОМПОЗИТОР ТАНЦОР ЦИРКАЧ КОСМОНАВТ ПОЧТАЛЬОН ДИСПЕТЧЕР КУРЬЕР ЭКСКУРСОВОД ОХРАННИК СТРОИТЕЛЬ ПРОРАБ" }
+  };
+  var EXTRA = {
+    science: "ГЕНОМ КЛЕТКА ОРГАНИЗМ МИКРОБ ЭНЕРГИЯ ИНЕРЦИЯ ТРЕНИЕ ЧАСТОТА АМПЛИТУДА ДАВЛЕНИЕ ТЕМПЕРАТУРА ИСПАРЕНИЕ ЭЛЕМЕНТ КИСЛОТА ЩЕЛОЧЬ РЕАКЦИЯ КАТАЛИЗАТОР ПОЛИМЕР АЛХИМИЯ ТЕОРЕМА АКСИОМА ПРОГРЕССИЯ ЛОГАРИФМ ИНТЕГРАЛ ПРОИЗВОДНАЯ ГЕОМЕТРИЯ АЛГЕБРА СТАТИСТИКА ВЕРОЯТНОСТЬ КОМЕТА ПУЛЬСАР КВАЗАР АНДРОМЕДА АТОМНЫЙ ДИФФУЗИЯ МАГНЕТИЗМ ЭЛЕКТРОН",
+    nature: "БОЛОТО РУЧЕЙ ОЗЕРО ПОЛЯНА ЧАЩА ОПУШКА ТРОПА ОВРАГ УТЕС СКАЛА ПЕЩЕРА ГРОТ ДЕЛЬТА ЗАЛИВ ПРОЛИВ ШТОРМ ПРИЛИВ ОТЛИВ ИНЕЙ ТУЧА ГРОЗА ЛИВЕНЬ МЕТЕЛЬ ЗАСУХА НАВОДНЕНИЕ ЛИСТВА ХВОЯ ЖЕЛУДЬ РОМАШКА ВАСИЛЕК ПОДСНЕЖНИК ОДУВАНЧИК ЛАНДЫШ ТЮЛЬПАН БЕРЕЗА СОСНА ГРИБНИК КЛЮКВА БРУСНИКА МАЛИНА ЧЕРНИКА",
+    tech: "ДВИГАТЕЛЬ ТУРБИНА ГЕНЕРАТОР ТРАНСФОРМАТОР АККУМУЛЯТОР БАТАРЕЯ ПРОВОД ТРАНЗИСТОР МИКРОСХЕМА ПРОЦЕССОР МОНИТОР СКАНЕР СМАРТФОН ПЛАНШЕТ НАУШНИКИ ДИНАМИК МИКРОФОН ЛАМПОЧКА РОЗЕТКА ВЫКЛЮЧАТЕЛЬ ПЫЛЕСОС МИКСЕР БЛЕНДЕР ТОСТЕР ХОЛОДИЛЬНИК СТИРАЛКА ВЕЗДЕХОД СНЕГОХОД ПОДЛОДКА ЭСМИНЕЦ ТАНКЕР КОНТЕЙНЕР БУЛЬДОЗЕР КАТОК ГРЕЙДЕР ДОМКРАТ",
+    culture: "ЖИВОПИСЬ ПОРТРЕТ ПЕЙЗАЖ НАТЮРМОРТ ГРАВЮРА АКВАРЕЛЬ ФРЕСКА МУЗЕЙ ВЫСТАВКА ГАЛЕРЕЯ ФЕСТИВАЛЬ КОНЦЕРТ СПЕКТАКЛЬ БАЛЕТ ОПЕРА ОПЕРЕТТА КОМЕДИЯ ТРАГЕДИЯ ДРАМА РОМАН НОВЕЛЛА БАЛЛАДА ЭЛЕГИЯ ПОЭМА СОНЕТ ТРАДИЦИЯ ОБЫЧАЙ ПРАЗДНИК ФОЛЬКЛОР ПОСЛОВИЦА ЗАГАДКА СКАЗКА БЫЛИНА МИФОЛОГИЯ ТЕАТР КУЛИСЫ РЕПЕТИЦИЯ ПРЕМЬЕРА",
+    music: "ГИТАРИСТ ПИАНИСТ СКРИПАЧ БАРАБАНЩИК ВОКАЛИСТ СОЛИСТ ХОРИСТ ПЕВЕЦ КАПЕЛЛА КВАРТЕТ АНСАМБЛЬ ПАРТИТУРА АККОРД ГАММА ОКТАВА ТОНАЛЬНОСТЬ МАЖОР МИНОР КАДЕНЦИЯ ФУГА ВАЛЬС ПОЛЬКА МАЗУРКА ТАНГО РЕГГИ ПАНК ТЕХНО ДИСКОТЕКА ПЛАСТИНКА ПРОИГРЫВАТЕЛЬ КАССЕТА АЛЬБОМ СИНГЛ КУПЛЕТ ПРИПЕВ",
+    games: "ГОЛОВОЛОМКА КРОССВОРД СУДОКУ ШАРАДА КАРТЫ ПОКЕР ПРЕФЕРАНС ДУРАК БИЛЬЯРД БОУЛИНГ ДАРТС КОСТИ ФИШКА КУБИК РУЛЕТКА КВЕСТ СИМУЛЯТОР СТРАТЕГИЯ ПЛАТФОРМЕР ШУТЕР АРКАДА ГОНКИ ПРИКЛЮЧЕНИЕ ГЕРОЙ РЕКОРД ДОСТИЖЕНИЕ БОНУС ПРОХОЖДЕНИЕ ЧИТЕР НАГРАДА ТУРНИР",
+    food: "ЯИЧНИЦА ОМЛЕТ ОВСЯНКА МАНКА ГРЕЧКА ПЕРЛОВКА ВИНЕГРЕТ ОЛИВЬЕ СЕЛЕДКА ХОЛОДЕЦ СТУДЕНЬ ГОЛУБЦЫ ЗАПЕКАНКА ТВОРОГ СМЕТАНА КЕФИР РЯЖЕНКА ЙОГУРТ МОРОЖЕНОЕ ЗЕФИР ПАСТИЛА МАРМЕЛАД КАРАМЕЛЬ ШОКОЛАД ПИРОЖНОЕ ПРЯНИК БАРАНКА БУБЛИК КРУАССАН БУЛОЧКА БАГЕТ ЛАВАШ ЧЕБУРЕК ШАУРМА БУРГЕР САНДВИЧ ЛИМОНАД КОМПОТ КИСЕЛЬ",
+    sport: "СПРИНТ МАРАФОН ЭСТАФЕТА ПРЫЖОК БАРЬЕР КОПЬЕ МОЛОТ СКАКАЛКА ТУРНИК БРУСЬЯ ГАНТЕЛИ СКОЛЬЖЕНИЕ СЛАЛОМ ЛЫЖНИК КОНЬКИ БОБСЛЕЙ СКЕЛЕТОН КЕРЛИНГ ГОЛЬФ РЕГБИ КРИКЕТ БЕЙСБОЛ БАДМИНТОН ПИНГПОНГ ФЕХТОВАНИЕ ДЗЮДО КАРАТЭ САМБО БОКСЕР БОРЕЦ ВРАТАРЬ НАПАДАЮЩИЙ ЗАЩИТНИК СУДЬЯ ЧЕМПИОН МЕДАЛЬ КУБОК СТАДИОН ТРИБУНА РАЗМИНКА ТРЕНИРОВКА",
+    cinema: "КИНОЛЕНТА КИНОЗАЛ СЕАНС БИЛЕТ ПОПКОРН ЭКРАН ТИТРЫ ДУБЛЯЖ МОНТАЖ ГРИМЕР КОСТЮМЕР КАСКАДЕР СТАТИСТ ДУБЛЕР ДЕТЕКТИВ ТРИЛЛЕР УЖАСЫ ВЕСТЕРН МЕЛОДРАМА ФАНТАСТИКА ФЭНТЕЗИ БОЕВИК МЮЗИКЛ ФИЛЬМ КИНОПРЕМИЯ ОСКАР КАННЫ ЗАСТАВКА ПРОКАТ КИНОСТУДИЯ ПАВИЛЬОН ДЕКОРАЦИИ ХЛОПУШКА",
+    geography: "КОНТИНЕНТ МАТЕРИК АФРИКА ЕВРОПА АМЕРИКА АВСТРАЛИЯ АНТАРКТИКА АРКТИКА СИБИРЬ КАВКАЗ АЛЬПЫ ГИМАЛАИ САХАРА АМАЗОНКА ВОЛГА ДУНАЙ БАЙКАЛ ЛАДОГА СТОЛИЦА ГРАНИЦА МЕРИДИАН ПАРАЛЛЕЛЬ КАРТА АТЛАС ГЛОБУС МАСШТАБ ШИРОТА ДОЛГОТА ПАРИЖ ЛОНДОН МАДРИД БЕРЛИН ВАРШАВА ПРАГА ТОКИО ПЕКИН ОТТАВА БРАЗИЛИЯ ИСПАНИЯ ИТАЛИЯ ПОЛЬША ГЕРМАНИЯ ФРАНЦИЯ ЯПОНИЯ"
+  };
+  function uniq(a) { var s = {}; return a.filter(function (w) { if (s[w]) return false; s[w] = 1; return true; }); }
+  try {
+    Object.keys(NEW).forEach(function (k) {
+      var n = NEW[k]; CATEGORY_DICTS[k] = uniq(W(n.w)); CAT_LABELS[k] = n.label;
+      if (typeof THEMES !== "undefined") THEMES[k] = [n.th[0], n.th[1], n.ico];
+      if (typeof CATS !== "undefined" && !CATS.some(function (c) { return c.id === k; })) CATS.push({ id: k, ico: n.ico });
+    });
+    Object.keys(EXTRA).forEach(function (k) { CATEGORY_DICTS[k] = uniq((CATEGORY_DICTS[k] || []).concat(W(EXTRA[k]))); });
+  } catch (e) { console.error("words.js", e); }
+  try { if (typeof renderCatTiles === "function") renderCatTiles(); } catch (e) {}
+
+  // ---- «память» слов: недавно выпадавшие слова получают меньший шанс ----
+  var LS = "filword-seen", M = { t: 0, m: {} };
+  try { var j = JSON.parse(localStorage.getItem(LS) || "null"); if (j && j.m) M = j; } catch (e) {}
+  window.__seenOrder = function (items) {
+    var t = M.t;
+    return items.map(function (it) { var s = M.m[it.word]; return { it: it, k: (s == null ? 260 : Math.min(200, t - s)) + Math.random() * 45 }; })
+      .sort(function (a, b) { return b.k - a.k; }).map(function (x) { return x.it; });
+  };
+  window.__seenMark = function (words) {
+    M.t++; (words || []).forEach(function (w) { M.m[w] = M.t; });
+    var ks = Object.keys(M.m); if (ks.length > 1600) { ks.sort(function (a, b) { return M.m[a] - M.m[b]; }).slice(0, ks.length - 1400).forEach(function (k) { delete M.m[k]; }); }
+    try { localStorage.setItem(LS, JSON.stringify(M)); } catch (e) {}
+  };
+})();
+
+</script><script src="fun.js"></script>
 <script src="profile.js"></script>
 <script src="shop.js"></script><script src="boss.js"></script><script src="stats.js"></script>
 <script src="save.js"></script><script src="lobby.js"></script>
-<script src="cursors.js"></script><script src="mobile.js"></script><script src="pwa.js"></script>
+<script src="cursors.js"></script><script>
+/* bother.js — «Помешать»: на несколько секунд сбивает курсор/размывает поле сопернику (битва и кооп по сети) */
+(function () {
+  "use strict";
+  var CD = 25000, until = 0, kind = "", last = 0, myNick = function () { try { return coop.myNick || "Соперник"; } catch (e) { return "Соперник"; } };
+  var KINDS = { shake: { ico: "😵", t: "тряска", ms: 4500 }, fog: { ico: "🌫️", t: "туман", ms: 3500 }, flip: { ico: "🙃", t: "перевёрнутое поле", ms: 3000 } };
+  var st = document.createElement("style");
+  st.textContent = "#botherBtn{position:fixed;right:14px;bottom:14px;z-index:90;height:46px;padding:0 14px;border-radius:23px;border:2px solid #ef4444;background:#1f0d0d;color:#fff;font-size:16px;cursor:pointer;display:none;box-shadow:0 6px 18px rgba(0,0,0,.5)}#botherBtn[disabled]{opacity:.5;filter:grayscale(.6);cursor:default}" +
+    "@keyframes bShake{0%,100%{transform:translate(0,0)}20%{transform:translate(5px,-4px)}40%{transform:translate(-6px,3px)}60%{transform:translate(4px,5px)}80%{transform:translate(-5px,-3px)}}body.b-shake #boardWrap{animation:bShake .18s infinite}body.b-fog #boardWrap{filter:blur(5px) saturate(.6);transition:filter .2s}body.b-flip #boardWrap{transform:rotate(180deg);transition:transform .25s}";
+  document.head.appendChild(st);
+  var btn = document.createElement("button"); btn.id = "botherBtn"; document.body.appendChild(btn);
+  function netOn() { try { return !!coop.mode && (GM === "battle" || GM === "team") && !!coop.oppOnline; } catch (e) { return false; } }
+  function toast(t) { try { showToast(t); } catch (e) {} }
+  function send() {
+    var now = Date.now(); if (!netOn() || now - last < CD) return;
+    try { if (state.roundOver) return; } catch (e) {}
+    var ks = Object.keys(KINDS), k = ks[Math.floor(Math.random() * ks.length)];
+    last = now; try { broadcast({ type: "BOTHER", kind: k, nick: myNick() }); } catch (e) {}
+    toast("😈 Помеха отправлена: " + KINDS[k].ico + " " + KINDS[k].t); refresh();
+  }
+  function refresh() {
+    var on = netOn(); btn.style.display = on ? "inline-flex" : "none"; if (!on) return;
+    var left = Math.ceil((CD - (Date.now() - last)) / 1000);
+    btn.disabled = left > 0; btn.textContent = left > 0 ? "😈 " + left + " с" : "😈 Помешать (Shift+B)";
+  }
+  btn.onclick = send;
+  window.addEventListener("keydown", function (e) {
+    if (e.shiftKey && !e.ctrlKey && !e.altKey && (e.code === "KeyB") && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || "")) { e.preventDefault(); send(); }
+  });
+  setInterval(refresh, 500);
+  function apply(k, nick) {
+    var K = KINDS[k] || KINDS.shake; kind = k; until = Date.now() + K.ms;
+    document.body.classList.remove("b-shake", "b-fog", "b-flip"); document.body.classList.add("b-" + (KINDS[k] ? k : "shake"));
+    toast("😈 " + (nick || "Соперник") + " мешает вам: " + K.ico + " " + K.t);
+    setTimeout(function () { if (Date.now() >= until - 50) document.body.classList.remove("b-shake", "b-fog", "b-flip"); }, K.ms + 80);
+  }
+  // тряска: курсор «плывёт» на пол-клетки
+  var oC = window.cellAtSmooth;
+  if (typeof oC === "function") window.cellAtSmooth = function (x, y) {
+    if (Date.now() < until && kind === "shake") { x += (Math.random() - 0.5) * 30; y += (Math.random() - 0.5) * 30; }
+    return oC.call(this, x, y);
+  };
+  var oHI = window.handleIncoming;
+  if (typeof oHI === "function") window.handleIncoming = function (msg) {
+    if (msg && msg.type === "BOTHER") { try { if (!state.roundOver) apply(msg.kind, msg.nick); } catch (e) {} return; }
+    return oHI.apply(this, arguments);
+  };
+})();
+
+</script><script src="mobile.js"></script><script src="pwa.js"></script>
 <script src="dev.js"></script>
 </body>
 </html>
