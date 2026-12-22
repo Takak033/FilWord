@@ -864,6 +864,7 @@
   .ng-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 4px; }
   .ng-head h2 { margin: 0; }
   .ng-x { padding: 4px 11px; font-size: 15px; }
+  .ng-duo { display:flex; align-items:center; gap:10px; margin:8px 18px 0; padding:8px 12px; border-radius:12px; border:2px solid var(--border); background:var(--panel-2); cursor:pointer; font-weight:700; } .ng-duo input { width:18px; height:18px; accent-color:#38bdf8; } .ng-duo small { color:var(--muted); font-weight:500; font-size:11.5px; margin-left:auto; } .ng-duo.on { border-color:#38bdf8; background:#0c4a6e; }
   .ng-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; padding: 8px 18px; }
   .ng-modes .net-only { display: none; } body.net-on .ng-modes .net-only { display: flex; } body.net-on .ng-link { display: none; }
   a.ng-mode { text-decoration: none; color: inherit; border-color: #38bdf8; } a.ng-mode:hover { background: #0c4a6e; }
@@ -1223,6 +1224,7 @@
 <div class="modal-actions"><button class="primary" id="rouSpin">Крутить!</button><button class="primary" id="rouDone" style="display:none">Дальше →</button></div></div></div>
 <div class="modal-backdrop" id="menuModal" style="z-index:150"><div class="modal newgame">
   <div class="ng-head"><h2>🧩 Новая игра</h2><button class="ng-x" id="menuClose" title="Закрыть">✕</button></div>
+  <label class="ng-duo" id="ngDuo"><input type="checkbox" id="ngDuoChk"><span>👥 Играть вдвоём (онлайн)</span><small>галочка снята — в одиночку</small></label>
   <div class="ng-modes">
     <button class="ng-mode active" data-mode="free"><b>🎯 Обычная игра</b><small>Один игрок. Одно поле, в конце — ключевое слово и суперигра.</small></button>
     <button class="ng-mode" data-mode="run"><b>🏃 Забег</b><small>Один игрок. Бесконечные уровни, бустеры без лимита, события и физика поля.</small></button>
@@ -3271,6 +3273,7 @@ function renderRunSize() {
   _$("runSizePrev").textContent = "Уровни 1 · 5 · 10 · 20: " + [1, 5, 10, 20].map(n => { const z = runSizeAt(n); return z + "×" + z; }).join(" · ") + " (максимум 36×36)";
 }
 function renderMenu() {
+  { const duo = menuMode === "battle" || menuMode === "team", c = _$("ngDuoChk"); if (c) { c.checked = duo; _$("ngDuo").classList.toggle("on", duo); } }
   document.querySelectorAll(".ng-mode").forEach(b => b.classList.toggle("active", b.dataset.mode === menuMode));
   renderNgTabs(); renderCatTiles(); renderDiffCards(); renderRunSize(); renderLevelTiles(); renderExtraCards(); renderRecentRuns(); renderMenuSetup();
 }
@@ -3316,6 +3319,14 @@ function pickCat(id) {
   launchSelected();
 }
 document.querySelectorAll(".ng-mode").forEach(b => b.onclick = () => { menuMode = b.dataset.mode; renderMenu(); });
+_$("ngDuoChk").onchange = function () {
+  const on = this.checked, duo = menuMode === "battle" || menuMode === "team";
+  if (on && !duo) {
+    if (!document.body.classList.contains("net-on") && !coop.mode) { this.checked = false; showToast("Онлайн-режимы открываются на странице «Онлайн»"); setTimeout(() => { location.href = "online.html"; }, 700); return; }
+    window.__soloMode = menuMode; menuMode = menuMode === "run" ? "team" : "battle";
+  } else if (!on && duo) menuMode = window.__soloMode || (menuMode === "team" ? "run" : "free");
+  renderMenu();
+};
 _$("levelsBtn").onclick = () => openMenu();
 _$("menuClose").onclick = () => _$("menuModal").classList.remove("open");
 _$("menuPlayBtn").onclick = startFromMenu;
@@ -4064,6 +4075,7 @@ function saveRecentRun(failed) {
 function bestRunLevel() { return loadRuns().reduce((m, r) => Math.max(m, r.level || 0), 0); }
 function hostOnly() { if (coop.mode && !coop.isHost) { showToast("В битве настройки меняет создатель комнаты"); return true; } return false; }
 function renderEvToggle() {
+  if (window.__evSetUpd) window.__evSetUpd();
   const c = _$("evOffChk"), l = _$("evToggle"); if (!c) return;
   const net = menuMode === "battle"; c.checked = !!SETUP.noEvents || net; c.disabled = net; l.classList.toggle("on", c.checked);
   l.querySelector("small").textContent = net ? "В рейтинговой битве 1×1 событий нет всегда." : "Без штормов, тумана, заморозки и т.п. Подходит, чтобы спокойно разгадывать поле.";
@@ -4180,6 +4192,10 @@ if (roomFromUrl) {
 (function () {
   const mv = (id, box) => { const e = _$(id); if (e) _$(box).appendChild(e); };
   mv("coopModalBtn", "sdOnline"); mv("onlineLink", "sdOnline"); mv("soundBtn", "sdView"); mv("wideBtn", "sdView"); mv("zoomOut", "sdView"); mv("zoomIn", "sdView"); mv("fitBtn", "sdView"); mv("fullscreenBtn", "sdView");
+  { const eb = document.createElement("button"); eb.id = "evSetBtn"; _$("sdView").appendChild(eb);
+    const upd = () => { eb.textContent = SETUP.noEvents ? "⚡ События: выкл" : "⚡ События: вкл"; eb.classList.toggle("on", !!SETUP.noEvents); };
+    eb.onclick = () => { if (hostOnly()) return; SETUP.noEvents = !SETUP.noEvents; saveSetup(); upd(); try { renderMenu(); renderBoosters(); } catch (e) {} showToast(SETUP.noEvents ? "🚫 События отключены" : "⚡ События включены"); };
+    upd(); window.__evSetUpd = upd; }
   const d = _$("setDrawer");
   _$("settingsBtn").onclick = () => { d.classList.toggle("open"); if (d.classList.contains("open") && window.__fun) window.__fun.refresh(); };
   _$("sdClose").onclick = () => d.classList.remove("open");
