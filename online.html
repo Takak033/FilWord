@@ -1,0 +1,79 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1020"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Филворд"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="mobile.css"><title>Филворд PRO — онлайн</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--p:#111a2e;--p2:#1a2540;--b:#2a3a5c;--m:#94a3b8;--g:#4ade80;--s:#38bdf8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#e2e8f0;font:15px system-ui,sans-serif;min-height:100vh}
+.w{max-width:980px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+h1{margin:0;font-size:22px}.back{color:var(--s);text-decoration:none;font-weight:700;border:1px solid var(--s);border-radius:10px;padding:7px 14px}
+.card{background:var(--p);border:1px solid var(--b);border-radius:16px;padding:16px;margin-bottom:14px}
+h2{margin:0 0 10px;font-size:13px;letter-spacing:.8px;text-transform:uppercase;color:var(--m)}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.mode{all:unset;box-sizing:border-box;cursor:pointer;padding:14px;border-radius:14px;background:var(--p2);border:2px solid var(--b)}
+.mode b{font-size:17px;display:block;margin-bottom:4px}.mode small{color:var(--m);line-height:1.4;display:block}
+.mode.on{border-color:var(--g);background:#14532d}.mode.on small{color:#bbf7d0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.t{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;padding:10px 6px;border-radius:12px;background:var(--p2);border:2px solid var(--b);font-weight:700;font-size:13px}
+.t span{display:block;font-size:24px}.t.on{border-color:#facc15;background:#3b3206}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input{flex:1;min-width:180px;padding:12px;border-radius:10px;border:1px solid var(--b);background:var(--bg);color:inherit;font-size:15px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;padding:12px 20px;border-radius:12px;font-weight:800;background:var(--p2);border:1px solid var(--b)}
+.btn.go{background:#16a34a;border-color:#22c55e;color:#fff;font-size:17px}.btn:hover{filter:brightness(1.15)}
+.rating{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline}.rating big{font-size:34px;font-weight:900;color:#facc15}
+.note{color:var(--m);font-size:13px;line-height:1.5;margin-top:8px}.warn{color:#fbbf24}
+</style></head><body><div class="w">
+<header><h1>🌐 Онлайн-режимы</h1><a class="back" href="menu.html">← Меню</a></header>
+
+<div class="card"><h2>Ваш профиль</h2>
+ <div class="row"><input id="nick" maxlength="16" placeholder="Ваш ник"></div>
+ <div class="rating" style="margin-top:10px"><div><big id="rt">1000</big> <span id="rk" style="color:var(--m)"></span></div><div id="rs" class="note" style="margin:0"></div></div>
+</div>
+
+<div class="card"><h2>1. Режим</h2><div class="modes">
+ <button class="mode on" data-m="battle"><b>⚔️ Битва 1×1 (с рейтингом)</b><small>Вы и соперник ищете слова на одном поле. У кого больше очков — тот победил, рейтинг растёт или падает. Без бустеров и случайных событий.</small></button>
+ <button class="mode" data-m="team"><b>🤝 Кооп-уровни</b><small>Проходите бесконечные уровни вдвоём. Слова обоих идут в общий счёт, цель общая, есть командные бонусы, события и физика поля.</small></button>
+</div></div>
+
+<div class="card"><h2>2. Категория</h2><div class="tiles" id="cats"></div></div>
+<div class="card"><h2>3. Сложность</h2><div class="tiles" id="diffs"></div></div>
+
+<div class="card"><h2>4. Создать комнату</h2>
+ <div class="row"><button class="btn go" id="host">▶ Создать комнату и получить ссылку</button></div>
+ <div class="note">Откроется игра, создаст комнату и покажет ссылку для друга. Игра начнётся автоматически, когда друг зайдёт. Хост должен запускать игру через «Запуск.bat».</div>
+ <div id="fileWarn" class="note warn" style="display:none">⚠ Страница открыта как файл. Запустите «Запуск.bat» — он откроет эту же страницу через сервер.</div>
+</div>
+
+<div class="card"><h2>Или войти к другу</h2>
+ <div class="row"><input id="join" placeholder="Ссылка-приглашение или код комнаты"><button class="btn" id="jb">Войти ▶</button></div>
+ <div class="note">Режим (битва или кооп) подтянется от хоста автоматически. Проще всего просто открыть ссылку, которую прислал друг.</div>
+</div>
+</div>
+<script>
+var CATS=[["science","🚀","Наука"],["nature","🌿","Природа"],["tech","⚙️","Техника"],["culture","🎭","Культура"],["music","🎵","Музыка"],["games","🎮","Игры"],["food","🍕","Еда"],["sport","⚽","Спорт"],["cinema","🎬","Кино"],["geography","🌍","География"],["random","🎲","Случайная"]];
+var DIFFS=[["easy","🌱","Лёгкая"],["normal","🙂","Обычная"],["high","⚡","Высокая"],["hard","🔥","Хардкор"],["extreme","💀","Экстрим"]];
+var $=function(i){return document.getElementById(i)},S={};
+try{S=JSON.parse(localStorage.getItem("filword-setup")||"{}")||{}}catch(e){}
+var mode=(new URLSearchParams(location.search).get("mode")==="team")?"team":"battle",cat=S.cat||"random",diff=S.diff||"high";
+function rank(r){return r<900?"Новичок":r<1100?"Бронза":r<1250?"Серебро":r<1400?"Золото":r<1600?"Платина":"Алмаз"}
+function rating(R){$("rt").textContent=R.r;$("rk").textContent=rank(R.r);$("rs").textContent="побед "+R.w+" · поражений "+R.l+" · ничьих "+R.d}
+var R={r:1000,w:0,l:0,d:0};try{R=Object.assign(R,JSON.parse(localStorage.getItem("filword-rating")||"{}"))}catch(e){}rating(R);
+try{$("nick").value=localStorage.getItem("filword-nick")||""}catch(e){}
+function pull(){if(location.protocol==="file:")return;var n=$("nick").value.trim()||"Игрок";fetch("/api/rating?nick="+encodeURIComponent(n)).then(function(r){return r.json()}).then(function(j){if(j&&j.rec)rating(j.rec)}).catch(function(){})}
+pull();$("nick").onchange=pull;
+function draw(){
+ document.querySelectorAll(".mode").forEach(function(b){b.classList.toggle("on",b.dataset.m===mode)});
+ $("cats").innerHTML=CATS.map(function(c){return '<button class="t'+(c[0]===cat?' on':'')+'" data-c="'+c[0]+'"><span>'+c[1]+'</span>'+c[2]+'</button>'}).join("");
+ $("diffs").innerHTML=DIFFS.map(function(c){return '<button class="t'+(c[0]===diff?' on':'')+'" data-d="'+c[0]+'"><span>'+c[1]+'</span>'+c[2]+'</button>'}).join("");
+ document.querySelectorAll("[data-c]").forEach(function(b){b.onclick=function(){cat=b.dataset.c;draw()}});
+ document.querySelectorAll("[data-d]").forEach(function(b){b.onclick=function(){diff=b.dataset.d;draw()}});
+}
+document.querySelectorAll(".mode").forEach(function(b){b.onclick=function(){mode=b.dataset.m;draw()}});draw();
+if(location.protocol==="file:")$("fileWarn").style.display="block";
+$("host").onclick=function(){
+ try{var n=$("nick").value.trim();if(n)localStorage.setItem("filword-nick",n);S.cat=cat;S.diff=diff;S.extras=S.extras||[];localStorage.setItem("filword-setup",JSON.stringify(S))}catch(e){}
+ location.href="index.html?host=1&mode="+mode};
+function join(){var v=$("join").value.trim();if(!v)return;
+ try{var n=$("nick").value.trim();if(n)localStorage.setItem("filword-nick",n)}catch(e){}
+ if(/^https?:\/\//i.test(v))location.href=v;
+ else location.href="index.html?room="+encodeURIComponent(v.toUpperCase().replace(/[^A-Z0-9]/g,""))}
+$("jb").onclick=join;$("join").onkeydown=function(e){if(e.key==="Enter")join()};
+</script><script src="pwa.js"></script></body></html>

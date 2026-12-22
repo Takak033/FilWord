@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>Филворд PRO</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  // Любая «неправильная» ссылка ведёт в игру, а код комнаты сохраняется
+  (function () {
+    var m = location.pathname.match(/\/(?:r|room)\/([A-Za-z0-9]+)/);
+    var q = new URLSearchParams(location.search).get("room");
+    var code = q || (m && m[1]) || "";
+    location.replace("/" + (code ? "?room=" + encodeURIComponent(code) : ""));
+  })();
+</script></head>
+<body style="background:#0f172a;color:#e2e8f0;font-family:sans-serif;text-align:center;padding-top:20vh">
+<p>Открываем игру… <a href="/" style="color:#4ade80">Если ничего не происходит — нажмите сюда</a></p>
+</body></html>
